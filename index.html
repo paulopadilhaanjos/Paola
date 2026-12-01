@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clara | Psicologia</title>
+<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<div id="loginScreen" class="login-screen">
+    <div class="login-card">
+        <div class="brand-icon"><i data-lucide="brain"></i></div>
+        <h1>Clara<span>.</span></h1>
+        <p>Um espaço de cuidado e acolhimento.</p>
+
+        <div class="login-tabs">
+            <button class="login-tab active" onclick="selecionarPerfil('psicologa',this)">Psicóloga</button>
+            <button class="login-tab" onclick="selecionarPerfil('cliente',this)">Cliente</button>
+        </div>
+
+        <label>Seu nome</label>
+        <input id="loginNome" placeholder="Digite seu nome">
+
+        <label>E-mail</label>
+        <input id="loginEmail" type="email" placeholder="seu@email.com">
+
+        <button class="btn primary full" onclick="entrar()">Entrar na Clara →</button>
+        <p class="login-note">Seu espaço de organização e cuidado. 🌷</p>
+        <small>Protótipo demonstrativo. Não utilize dados reais de pacientes.</small>
+    </div>
+</div>
+
+<div id="app" class="app hidden">
+
+<aside class="sidebar">
+    <div class="logo">
+        <div class="logo-icon"><i data-lucide="brain"></i></div>
+        <div><h2>Clara.</h2><span>Psicologia e acolhimento</span></div>
+    </div>
+
+    <div class="sidebar-user">
+        <div class="avatar" id="avatar">P</div>
+        <div><strong id="sidebarName">Paola</strong><small id="sidebarRole">Psicóloga</small></div>
+    </div>
+
+    <p class="menu-label">MENU PRINCIPAL</p>
+
+    <nav id="adminMenu" class="menu">
+        <button class="menu-item active" onclick="navegar('inicio',this)"><i data-lucide="layout-dashboard"></i> Visão geral</button>
+        <button class="menu-item" onclick="navegar('agenda',this)"><i data-lucide="calendar-days"></i> Minha agenda</button>
+        <button class="menu-item" onclick="navegar('solicitacoes',this)"><i data-lucide="calendar-clock"></i> Solicitações <span id="pendingCount">0</span></button>
+        <button class="menu-item" onclick="navegar('disponibilidade',this)"><i data-lucide="clock"></i> Disponibilidade</button>
+        <button class="menu-item" onclick="navegar('pacientes',this)"><i data-lucide="users"></i> Pacientes</button>
+        <button class="menu-item" onclick="navegar('assistente',this)"><i data-lucide="sparkles"></i> Clara IA</button>
+    </nav>
+
+    <nav id="clientMenu" class="menu hidden">
+        <button class="menu-item active" onclick="navegar('clienteInicio',this)"><i data-lucide="home"></i> Início</button>
+        <button class="menu-item" onclick="navegar('marcar',this)"><i data-lucide="calendar-plus"></i> Marcar consulta</button>
+        <button class="menu-item" onclick="navegar('minhasConsultas',this)"><i data-lucide="calendar-check"></i> Minhas consultas</button>
+    </nav>
+
+    <button class="logout" onclick="sair()"><i data-lucide="log-out"></i> Sair da conta</button>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+    <span id="currentDate"></span>
+    <div class="top-right"><span class="online-dot"></span> Sistema ativo</div>
+</header>
+
+<section id="inicio" class="page">
+    <div class="welcome">
+        <span class="eyebrow">SEU ESPAÇO DE CUIDADO 🌷</span>
+        <h1>Seja bem-vinda, Paola!</h1>
+        <p>Organize sua rotina e acompanhe seus atendimentos.</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card lavender"><span>Consultas hoje</span><h2 id="todayTotal">0</h2></div>
+        <div class="stat-card green"><span>Confirmadas</span><h2 id="confirmedTotal">0</h2></div>
+        <div class="stat-card beige"><span>Aguardando aprovação</span><h2 id="pendingTotal">0</h2></div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="panel">
+            <div class="panel-heading"><h3>Próximos atendimentos</h3><button onclick="navegar('agenda')">Ver agenda →</button></div>
+            <div id="homeAppointments"></div>
+        </div>
+
+        <div class="panel highlight-panel">
+            <div class="ai-heading"><div class="ai-icon">✦</div><div><h3>Clara IA</h3><small>Sua assistente virtual</small></div></div>
+            <p>Olá, Paola! Estou aqui para ajudar você a organizar sua agenda.</p>
+            <div class="quick-questions">
+                <button onclick="perguntaRapida('Quem é minha próxima paciente?')">Próxima paciente</button>
+                <button onclick="perguntaRapida('Quantas consultas tenho hoje?')">Consultas de hoje</button>
+                <button onclick="perguntaRapida('Quantas solicitações estão pendentes?')">Solicitações pendentes</button>
+            </div>
+            <button class="btn primary full" onclick="navegar('assistente')">Conversar com a Clara</button>
+        </div>
+    </div>
+</section>
+
+<section id="agenda" class="page hidden">
+    <div class="page-heading"><div><span class="eyebrow">ORGANIZAÇÃO</span><h1>Minha agenda</h1><p>Visualize seus atendimentos.</p></div></div>
+    <div class="panel">
+        <div class="calendar-toolbar">
+            <div>
+                <button onclick="mudarPeriodo(-1)">❮</button>
+                <button onclick="mudarPeriodo(1)">❯</button>
+                <button onclick="irHoje()">Hoje</button>
+                <strong id="calendarTitle"></strong>
+            </div>
+            <div class="view-switch">
+                <button class="view-btn active" onclick="mudarVisualizacao('dia',this)">Dia</button>
+                <button class="view-btn" onclick="mudarVisualizacao('semana',this)">Semana</button>
+                <button class="view-btn" onclick="mudarVisualizacao('mes',this)">Mês</button>
+            </div>
+        </div>
+        <div id="calendarContent"></div>
+    </div>
+    <div class="legend">🟣 Confirmada　 🟡 Pendente　 🔴 Recusada</div>
+</section>
+
+<section id="solicitacoes" class="page hidden">
+    <div class="page-heading"><div><span class="eyebrow">AGENDAMENTOS</span><h1>Solicitações</h1><p>Pedidos de atendimento das clientes.</p></div></div>
+    <div class="panel"><h3>Pedidos aguardando aprovação</h3><div id="requestList"></div></div>
+</section>
+
+<section id="disponibilidade" class="page hidden">
+    <div class="page-heading"><div><span class="eyebrow">CONFIGURAÇÕES</span><h1>Meus horários</h1><p>Defina quando suas clientes podem agendar.</p></div></div>
+    <div class="panel">
+        <h3>Horários de atendimento</h3>
+        <div id="availabilityDays"></div>
+        <button class="btn primary" onclick="salvarDisponibilidade()">Salvar disponibilidade</button>
+    </div>
+</section>
+
+<section id="pacientes" class="page hidden">
+    <div class="page-heading"><div><span class="eyebrow">CADASTROS</span><h1>Pacientes</h1></div></div>
+    <div class="panel">
+        <input class="search" id="patientSearch" placeholder="Buscar paciente..." oninput="renderizarPacientes()">
+        <div id="patientList"></div>
+    </div>
+</section>
+
+<section id="assistente" class="page hidden">
+    <div class="page-heading"><div><span class="eyebrow">INTELIGÊNCIA ARTIFICIAL</span><h1>Converse com a Clara</h1><p>Sua assistente de organização.</p></div></div>
+    <div class="panel chat-panel">
+        <div id="fullChat" class="full-chat"><div class="chat-bubble">Olá, Paola! 💜 Como posso ajudar com sua agenda hoje?</div></div>
+        <div class="chat-input">
+            <input id="aiInput" placeholder="Pergunte algo sobre sua agenda..." onkeydown="if(event.key==='Enter') enviarIA()">
+            <button class="btn primary" onclick="enviarIA()">Enviar</button>
+        </div>
+    </div>
+</section>
+
+<section id="clienteInicio" class="page hidden">
+    <div class="client-welcome">
+        <span class="eyebrow">SEU MOMENTO DE CUIDADO 🌷</span>
+        <h1>Olá, <span id="clientGreeting">bem-vinda</span>!</h1>
+        <p>Reserve um momento para cuidar de você.</p>
+        <button class="btn primary" onclick="navegar('marcar')">Agendar minha consulta →</button>
+    </div>
+    <div class="panel">
+        <h3>Seus próximos atendimentos</h3>
+        <div id="clientHomeAppointments"></div>
+    </div>
+</section>
+
+<section id="marcar" class="page hidden">
+    <div class="page-heading"><div><span class="eyebrow">AGENDAMENTO</span><h1>Agende sua consulta</h1><p>Escolha um dia e horário disponível.</p></div></div>
+    <div class="panel booking-panel">
+        <h3>1. Escolha o dia</h3>
+        <input type="date" id="bookingDate" onchange="atualizarHorarios()">
+        <h3>2. Escolha um horário</h3>
+        <div id="availableSlots" class="slots">Selecione uma data.</div>
+        <h3>3. Modalidade</h3>
+        <div class="modality-options">
+            <label><input type="radio" name="modality" value="Online" checked> Online</label>
+            <label><input type="radio" name="modality" value="Presencial"> Presencial</label>
+        </div>
+        <button class="btn primary full" onclick="solicitarConsulta()">Solicitar agendamento</button>
+        <p class="booking-note">Seu horário será confirmado após a aprovação da psicóloga.</p>
+    </div>
+</section>
+
+<section id="minhasConsultas" class="page hidden">
+    <div class="page-heading"><div><span class="eyebrow">MINHA JORNADA</span><h1>Minhas consultas</h1></div></div>
+    <div class="panel"><div id="myBookings"></div></div>
+</section>
+
+</main>
+</div>
+
+<script src="script.js"></script>
+<script>
+if(window.lucide) lucide.createIcons();
+</script>
+</body>
+</html>
